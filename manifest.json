@@ -1,0 +1,55 @@
+{
+  "name": "pastebin-zos",
+  "version": "0.1.0",
+  "description": "pastebin — the application as a plugin: status, plugin inventory, mount configuration produced from zos manifests, composition",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/opt/fast/lib/libpastebin_zos.so",
+  "source": "src/lib.rs",
+  "build": "cargo build --release --offline -p pastebin-zos && install -m 0644 target/release/libpastebin_zos.so /opt/fast/lib/libpastebin_zos.so",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "pastebin_status",
+      "pastebin_plugins",
+      "pastebin_config",
+      "pastebin_compose",
+      "pastebin_logs",
+      "pastebin_bug_report",
+      "pastebin_log_append"
+    ]
+  },
+  "config": {
+    "base": "http://127.0.0.1:8090",
+    "compiler": "http://127.0.0.1:8870"
+  },
+  "integration": {
+    "pastebin": {
+      "tile": "pastebin-zos",
+      "title": "🧩 pastebin · the application as a plugin",
+      "description": "The pastebin measured from inside zos-server: health, how many plugins and mounts answer, and how many mount documents a zos manifest produced. Rendered by the plugin that hosts it.",
+      "op": "pastebin_status",
+      "tags": ["pastebin", "zos", "plugins", "assembly", "status"]
+    },
+    "zos": {
+      "host": "zos-server dynamic plugin (src/dynamic_plugin.rs)",
+      "surface": "pastebin_status, pastebin_plugins, pastebin_config, pastebin_compose, pastebin_logs, pastebin_bug_report, pastebin_log_append"
+    },
+    "service": {
+      "systemd": "kant-pastebin.service",
+      "url": "http://127.0.0.1:8090",
+      "source": "~/projects/pastebin"
+    },
+    "dotagents": {
+      "skill": "pastebin-tile-onboarding"
+    }
+  },
+  "documentation": "~/projects/fast/docs/pastebin-zos.md"
+}
